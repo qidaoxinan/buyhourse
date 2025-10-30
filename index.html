@@ -1,0 +1,2054 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>买房评分工具 - 专业房产评估系统</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        :root {
+            --primary: #3498db;
+            --primary-light: #5dade2;
+            --secondary: #2ecc71;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+            --dark: #2c3e50;
+            --light: #ecf0f1;
+            --gray: #95a5a6;
+            --border: #bdc3c7;
+            --card-bg: #ffffff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Microsoft YaHei', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            padding: 30px;
+            background: linear-gradient(to right, #4a69bd, #1e3799);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            margin-bottom: 30px;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::before {
+            content: "";
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 70%);
+            transform: rotate(30deg);
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            position: relative;
+            text-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        header p {
+            font-size: 1.1rem;
+            max-width: 800px;
+            margin: 0 auto;
+            opacity: 0.9;
+            position: relative;
+        }
+
+        .main-content {
+            display: flex;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        @media (max-width: 1200px) {
+            .main-content {
+                flex-direction: column;
+            }
+        }
+
+        .form-column {
+            flex: 1;
+            background: var(--card-bg);
+            border-radius: 15px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
+            padding: 25px;
+            height: fit-content;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+
+        .result-column {
+            flex: 1;
+            background: var(--card-bg);
+            border-radius: 15px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
+            padding: 25px;
+        }
+
+        .section-title {
+            font-size: 1.7rem;
+            margin-bottom: 25px;
+            padding-bottom: 12px;
+            border-bottom: 3px solid var(--primary);
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            position: relative;
+        }
+
+        .section-title i {
+            margin-right: 12px;
+            color: var(--primary);
+            background: rgba(52, 152, 219, 0.1);
+            padding: 10px;
+            border-radius: 50%;
+            width: 45px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .category {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f8fafc;
+            border-radius: 12px;
+            border-left: 4px solid var(--primary);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease;
+        }
+
+        .category:hover {
+            transform: translateY(-3px);
+        }
+
+        .category-title {
+            font-size: 1.4rem;
+            margin-bottom: 20px;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .category-title i {
+            margin-right: 10px;
+            color: var(--primary);
+            font-size: 1.3rem;
+        }
+
+        .weight-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .weight-control input {
+            width: 60px;
+            padding: 5px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark);
+            font-size: 1.1rem;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+            outline: none;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 15px;
+        }
+
+        .form-row .form-group {
+            flex: 1;
+        }
+
+        .score-display {
+            text-align: center;
+            padding: 30px;
+            margin: 25px 0;
+            background: linear-gradient(135deg, #4a69bd, #1e3799);
+            border-radius: 15px;
+            color: white;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .score-display::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at top right, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 70%);
+        }
+
+        .score-value {
+            font-size: 4.5rem;
+            font-weight: 800;
+            margin: 15px 0;
+            text-shadow: 0 3px 10px rgba(0,0,0,0.3);
+        }
+
+        .score-label {
+            font-size: 1.3rem;
+            opacity: 0.9;
+            margin-bottom: 10px;
+        }
+
+        .score-max {
+            font-size: 1.6rem;
+            opacity: 0.85;
+            margin-bottom: 20px;
+        }
+
+        .progress-container {
+            height: 22px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 11px;
+            margin: 25px 0;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(to right, #00c853, #64dd17);
+            border-radius: 11px;
+            transition: width 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 15px;
+            color: white;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        .result-details {
+            margin-top: 30px;
+        }
+
+        .result-category {
+            margin-bottom: 25px;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+
+        .result-title {
+            display: flex;
+            justify-content: space-between;
+            font-size: 1.25rem;
+            font-weight: 600;
+            padding: 10px 0;
+            border-bottom: 2px solid var(--border);
+            margin-bottom: 15px;
+            color: var(--dark);
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #eee;
+            font-size: 1.05rem;
+        }
+
+        .result-item:last-child {
+            border-bottom: none;
+        }
+
+        .btn-container {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .btn i {
+            margin-right: 10px;
+            font-size: 1.2rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(to right, var(--primary), #2980b9);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(to right, #9b59b6, #8e44ad);
+            color: white;
+        }
+
+        .btn-tertiary {
+            background: linear-gradient(to right, #27ae60, #2ecc71);
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 20px rgba(0,0,0,0.15);
+        }
+
+        .btn:active {
+            transform: translateY(1px);
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px;
+            color: #7f8c8d;
+            font-size: 1rem;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.08);
+        }
+
+        .instructions {
+            background: #e3f2fd;
+            border-left: 4px solid var(--primary);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+        }
+
+        .instructions h3 {
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+        }
+
+        .instructions h3 i {
+            margin-right: 10px;
+            color: var(--primary);
+        }
+
+        .instructions ul {
+            padding-left: 25px;
+        }
+
+        .instructions li {
+            margin-bottom: 10px;
+            line-height: 1.6;
+        }
+
+        .featured {
+            background: #fff8e1;
+            border-left: 4px solid var(--warning);
+        }
+
+        .total-score-summary {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-around;
+            margin-top: 25px;
+            text-align: center;
+            gap: 10px;
+        }
+
+        .score-item {
+            padding: 15px;
+            min-width: 140px;
+        }
+
+        .score-item-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .score-item-label {
+            font-size: 1.1rem;
+            color: var(--dark);
+            margin-top: 5px;
+        }
+
+        .export-notice {
+            background-color: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 15px;
+            font-size: 0.9rem;
+            color: #856404;
+        }
+
+        .recommendation {
+            padding: 25px;
+            background: #e8f5e9;
+            border-radius: 12px;
+            border-left: 4px solid var(--secondary);
+            margin-top: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+
+        .recommendation h3 {
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+        }
+
+        .recommendation h3 i {
+            margin-right: 10px;
+            color: #2ecc71;
+        }
+
+        .recommendation p {
+            font-size: 1.1rem;
+            line-height: 1.7;
+        }
+
+        @media (max-width: 768px) {
+            .btn {
+                width: 100%;
+                margin-bottom: 10px;
+            }
+
+            .btn-container {
+                flex-direction: column;
+            }
+
+            .score-item {
+                flex: 1 0 40%;
+            }
+
+            .form-row {
+                flex-direction: column;
+            }
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .success-message {
+            background-color: #d4edda;
+            color: #155724;
+            padding: 10px;
+            border-radius: 8px;
+            margin-top: 10px;
+            text-align: center;
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .comparison-table th, .comparison-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .comparison-table th {
+            background-color: #f2f2f2;
+            font-weight: 600;
+        }
+
+        .comparison-table tr:hover {
+            background-color: #f5f5f5;
+        }
+
+        .tab-container {
+            margin-bottom: 20px;
+        }
+
+        .tabs {
+            display: flex;
+            border-bottom: 2px solid var(--primary);
+        }
+
+        .tab {
+            padding: 12px 20px;
+            cursor: pointer;
+            background: #f8f9fa;
+            border: none;
+            border-radius: 8px 8px 0 0;
+            margin-right: 5px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .tab.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 20px;
+            background: white;
+            border-radius: 0 0 8px 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .tooltip {
+            position: relative;
+            display: inline-block;
+        }
+
+        .tooltip .tooltiptext {
+            visibility: hidden;
+            width: 200px;
+            background-color: #333;
+            color: #fff;
+            text-align: center;
+            border-radius: 6px;
+            padding: 5px;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            margin-left: -100px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 0.9rem;
+            font-weight: normal;
+        }
+
+        .tooltip:hover .tooltiptext {
+            visibility: visible;
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1><i class="fas fa-home"></i> 买房评分工具</h1>
+        <p>专业房产评估系统，帮助您做出明智的购房决策</p>
+    </header>
+
+    <div class="tab-container">
+        <div class="tabs">
+            <button class="tab active" data-tab="evaluation">房源评估</button>
+            <button class="tab" data-tab="comparison">房源对比</button>
+            <button class="tab" data-tab="history">历史记录</button>
+        </div>
+
+        <div class="tab-content active" id="evaluation">
+            <div class="main-content">
+                <div class="form-column">
+                    <h2 class="section-title"><i class="fas fa-edit"></i> 房屋信息输入</h2>
+
+                    <div class="instructions">
+                        <h3><i class="fas fa-info-circle"></i> 使用说明</h3>
+                        <ul>
+                            <li>请根据实际情况填写或选择各项信息</li>
+                            <li>每个分类的权重可根据个人偏好调整</li>
+                            <li>系统将根据您的输入自动计算综合评分</li>
+                            <li>完成评估后可保存结果或添加到对比列表</li>
+                        </ul>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="communityName">小区名称</label>
+                        <input type="text" id="communityName" placeholder="请输入小区名称">
+                    </div>
+
+                    <div class="category">
+                        <h3 class="category-title">
+                            <span><i class="fas fa-building"></i> 户型设计</span>
+                            <div class="weight-control">
+                                <span>权重:</span>
+                                <input type="number" id="designWeight" min="0" max="100" value="20">
+                            </div>
+                        </h3>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="interiorArea">套内面积 (㎡)</label>
+                                <input type="number" id="interiorArea" min="0" step="0.1" placeholder="如：95.5">
+                            </div>
+                            <div class="form-group">
+                                <label for="layout">房屋格局</label>
+                                <select id="layout">
+                                    <option value="">请选择</option>
+                                    <option value="4室2厅2卫">4室2厅2卫</option>
+                                    <option value="3室2厅2卫">3室2厅2卫</option>
+                                    <option value="3室2厅1卫">3室2厅1卫</option>
+                                    <option value="3室1厅1卫">3室1厅1卫</option>
+                                    <option value="2室2厅1卫">2室2厅1卫</option>
+                                    <option value="2室1厅1卫">2室1厅1卫</option>
+                                    <option value="1室1厅1卫">1室1厅1卫</option>
+                                    <option value="其他">其他</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="orientation">朝向</label>
+                                <select id="orientation">
+                                    <option value="">请选择</option>
+                                    <option value="南北通透">南北通透 (最佳)</option>
+                                    <option value="南向">全南向</option>
+                                    <option value="东南/西南">东南/西南</option>
+                                    <option value="东向">东向</option>
+                                    <option value="西向">西向</option>
+                                    <option value="北向">北向</option>
+                                    <option value="东北/西北">东北/西北</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="ceilingHeight">层高 (米)</label>
+                                <input type="number" id="ceilingHeight" min="0" step="0.1" placeholder="如：2.8">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="squareness">方正度</label>
+                                <select id="squareness">
+                                    <option value="">请选择</option>
+                                    <option value="优秀">优秀 (户型方正，无浪费面积)</option>
+                                    <option value="良好">良好 (基本方正，少量走道)</option>
+                                    <option value="一般">一般 (有斜角或异形)</option>
+                                    <option value="较差">较差 (户型不规则，浪费面积多)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="livingRoomWidth">客厅开间 (米)</label>
+                                <input type="number" id="livingRoomWidth" min="0" step="0.1" placeholder="如：3.6">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="kitchenLocation">厨房位置</label>
+                                <select id="kitchenLocation">
+                                    <option value="">请选择</option>
+                                    <option value="靠近入户门">靠近入户门 (动线合理)</option>
+                                    <option value="适中位置">适中位置</option>
+                                    <option value="不靠近入户门">不靠近入户门 (动线不便)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="privacy">隐私性</label>
+                                <select id="privacy">
+                                    <option value="">请选择</option>
+                                    <option value="优秀">优秀 (卧室不门对门，客厅不直视卧室)</option>
+                                    <option value="良好">良好 (基本满足隐私要求)</option>
+                                    <option value="一般">一般 (部分隐私问题)</option>
+                                    <option value="较差">较差 (隐私性差)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="balcony">阳台情况</label>
+                                <select id="balcony">
+                                    <option value="">请选择</option>
+                                    <option value="双阳台">双阳台 (客厅+卧室)</option>
+                                    <option value="大阳台">大阳台 (客厅)</option>
+                                    <option value="单阳台">单阳台</option>
+                                    <option value="无阳台">无阳台</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="storage">储物空间</label>
+                                <select id="storage">
+                                    <option value="">请选择</option>
+                                    <option value="充足">充足 (有独立储藏室)</option>
+                                    <option value="良好">良好 (储物空间设计合理)</option>
+                                    <option value="一般">一般 (基本储物需求)</option>
+                                    <option value="不足">不足 (储物空间缺乏)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="category">
+                        <h3 class="category-title">
+                            <span><i class="fas fa-tools"></i> 房屋质量</span>
+                            <div class="weight-control">
+                                <span>权重:</span>
+                                <input type="number" id="qualityWeight" min="0" max="100" value="15">
+                            </div>
+                        </h3>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="houseAge">房龄 (年)</label>
+                                <input type="number" id="houseAge" min="0" placeholder="如：5">
+                            </div>
+                            <div class="form-group">
+                                <label for="noiseLevel">室内噪音 (分贝)</label>
+                                <input type="number" id="noiseLevel" min="0" placeholder="如：35">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="waterproof">防水情况</label>
+                                <select id="waterproof">
+                                    <option value="">请选择</option>
+                                    <option value="优秀">优秀 (无任何渗漏痕迹)</option>
+                                    <option value="良好">良好 (轻微痕迹，无影响)</option>
+                                    <option value="一般">一般 (有起皮，需要处理)</option>
+                                    <option value="较差">较差 (有明显漏水)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="decoration">装修材料</label>
+                                <select id="decoration">
+                                    <option value="">请选择</option>
+                                    <option value="豪华">豪华 (国际一线品牌)</option>
+                                    <option value="优质">优质 (国内知名品牌)</option>
+                                    <option value="中等">中等 (普通品牌)</option>
+                                    <option value="一般">一般 (基础装修)</option>
+                                    <option value="简陋">简陋 (劣质材料)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="structure">结构安全</label>
+                                <select id="structure">
+                                    <option value="">请选择</option>
+                                    <option value="优秀">优秀 (无裂缝、沉降，结构完好)</option>
+                                    <option value="良好">良好 (有细微裂缝，不影响结构)</option>
+                                    <option value="一般">一般 (有裂缝，需要观察)</option>
+                                    <option value="较差">较差 (有明显结构问题)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="pipeCondition">管道状况</label>
+                                <select id="pipeCondition">
+                                    <option value="">请选择</option>
+                                    <option value="优秀">优秀 (全屋新管，无堵塞)</option>
+                                    <option value="良好">良好 (管道通畅，轻微老化)</option>
+                                    <option value="一般">一般 (有堵塞风险)</option>
+                                    <option value="较差">较差 (经常堵塞，需要更换)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="electrical">电路安全</label>
+                                <select id="electrical">
+                                    <option value="">请选择</option>
+                                    <option value="优秀">优秀 (新国标，安全可靠)</option>
+                                    <option value="良好">良好 (基本符合标准)</option>
+                                    <option value="一般">一般 (需要部分改造)</option>
+                                    <option value="较差">较差 (存在安全隐患)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="category">
+                        <h3 class="category-title">
+                            <span><i class="fas fa-layer-group"></i> 楼栋楼层</span>
+                            <div class="weight-control">
+                                <span>权重:</span>
+                                <input type="number" id="floorWeight" min="0" max="100" value="10">
+                            </div>
+                        </h3>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="totalFloors">总层数</label>
+                                <input type="number" id="totalFloors" min="1" placeholder="如：30">
+                            </div>
+                            <div class="form-group">
+                                <label for="floor">所在楼层</label>
+                                <input type="number" id="floor" min="1" placeholder="如：15">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="lighting">采光情况</label>
+                                <select id="lighting">
+                                    <option value="">请选择</option>
+                                    <option value="优秀">优秀 (无遮挡，楼高:楼间距 ≥ 1:1.2)</option>
+                                    <option value="良好">良好 (有轻微遮挡)</option>
+                                    <option value="一般">一般 (有部分遮挡)</option>
+                                    <option value="较差">较差 (遮挡严重)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="elevator">电梯情况</label>
+                                <select id="elevator">
+                                    <option value="">请选择</option>
+                                    <option value="优秀">优秀 (双电梯，品牌好)</option>
+                                    <option value="良好">良好 (单电梯，运行正常)</option>
+                                    <option value="一般">一般 (电梯老旧)</option>
+                                    <option value="较差">较差 (无电梯或经常故障)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="view">视野景观</label>
+                                <select id="view">
+                                    <option value="">请选择</option>
+                                    <option value="优秀">优秀 (视野开阔，有景观)</option>
+                                    <option value="良好">良好 (视野较好)</option>
+                                    <option value="一般">一般 (视野一般)</option>
+                                    <option value="较差">较差 (视野受限)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="category">
+                        <h3 class="category-title">
+                            <span><i class="fas fa-city"></i> 小区内情况</span>
+                            <div class="weight-control">
+                                <span>权重:</span>
+                                <input type="number" id="communityWeight" min="0" max="100" value="10">
+                            </div>
+                        </h3>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="parking">停车方便程度</label>
+                                <select id="parking">
+                                    <option value="">请选择</option>
+                                    <option value="优秀">优秀 (车位比≥1:1.2，车位宽敞)</option>
+                                    <option value="良好">良好 (车位比≥1:1，基本满足)</option>
+                                    <option value="一般">一般 (车位紧张)</option>
+                                    <option value="较差">较差 (无固定车位)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="chargingPile">充电桩</label>
+                                <select id="chargingPile">
+                                    <option value="">请选择</option>
+                                    <option value="充足">充足 (有公共和私人充电桩)</option>
+                                    <option value="有">有 (有公共充电桩)</option>
+                                    <option value="无">无</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="pedestrianSeparation">人车分流</label>
+                                <select id="pedestrianSeparation">
+                                    <option value="">请选择</option>
+                                    <option value="完全分流">完全分流</option>
+                                    <option value="部分分流">部分分流</option>
+                                    <option value="无分流">无分流</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="propertyFee">物业费 (元/㎡/月)</label>
+                                <input type="number" id="propertyFee" min="0" step="0.1" placeholder="如：2.5">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="greenRate">绿化率 (%)</label>
+                                <input type="number" id="greenRate" min="0" max="100" placeholder="如：35">
+                            </div>
+                            <div class="form-group">
+                                <label for="facilities">配套设施</label>
+                                <select id="facilities">
+                                    <option value="">请选择</option>
+                                    <option value="完善">完善 (健身房、游泳池、儿童乐园等)</option>
+                                    <option value="良好">良好 (基本配套设施齐全)</option>
+                                    <option value="一般">一般 (有基本设施)</option>
+                                    <option value="缺乏">缺乏 (配套设施少)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="category">
+                        <h3 class="category-title">
+                            <span><i class="fas fa-map-marker-alt"></i> 生活配套</span>
+                            <div class="weight-control">
+                                <span>权重:</span>
+                                <input type="number" id="livingWeight" min="0" max="100" value="25">
+                            </div>
+                        </h3>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="primarySchool">小学情况</label>
+                                <select id="primarySchool">
+                                    <option value="">请选择</option>
+                                    <option value="优秀">优秀 (名校，距离近)</option>
+                                    <option value="良好">良好 (好学校，距离适中)</option>
+                                    <option value="一般">一般 (普通学校，距离近)</option>
+                                    <option value="较差">较差 (学校一般，距离远)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="middleSchool">初中情况</label>
+                                <select id="middleSchool">
+                                    <option value="">请选择</option>
+                                    <option value="优秀">优秀 (名校，距离近)</option>
+                                    <option value="良好">良好 (好学校，距离适中)</option>
+                                    <option value="一般">一般 (普通学校，距离近)</option>
+                                    <option value="较差">较差 (学校一般，距离远)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="medicalDistance">医疗距离 (公里)</label>
+                                <input type="number" id="medicalDistance" min="0" step="0.1" placeholder="如：2.5">
+                            </div>
+                            <div class="form-group">
+                                <label for="shoppingDistance">商超距离 (公里)</label>
+                                <input type="number" id="shoppingDistance" min="0" step="0.1" placeholder="如：0.8">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="dining">餐饮便利度</label>
+                                <select id="dining">
+                                    <option value="">请选择</option>
+                                    <option value="优秀">优秀 (周边餐饮丰富多样)</option>
+                                    <option value="良好">良好 (餐饮选择较多)</option>
+                                    <option value="一般">一般 (基本餐饮需求满足)</option>
+                                    <option value="较差">较差 (餐饮选择少)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="bank">金融服务</label>
+                                <select id="bank">
+                                    <option value="">请选择</option>
+                                    <option value="完善">完善 (银行网点多，服务全面)</option>
+                                    <option value="良好">良好 (有基本银行服务)</option>
+                                    <option value="一般">一般 (银行网点较少)</option>
+                                    <option value="缺乏">缺乏 (缺乏金融服务)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="category">
+                        <h3 class="category-title">
+                            <span><i class="fas fa-tree"></i> 环境与安全</span>
+                            <div class="weight-control">
+                                <span>权重:</span>
+                                <input type="number" id="environmentWeight" min="0" max="100" value="8">
+                            </div>
+                        </h3>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="noiseSource">噪音源</label>
+                                <select id="noiseSource">
+                                    <option value="">请选择</option>
+                                    <option value="优秀">优秀 (远离高架、铁路、机场、夜市)</option>
+                                    <option value="良好">良好 (有轻微噪音源)</option>
+                                    <option value="一般">一般 (有明显噪音源)</option>
+                                    <option value="较差">较差 (噪音源多且严重)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="pollutionSource">污染源</label>
+                                <select id="pollutionSource">
+                                    <option value="">请选择</option>
+                                    <option value="优秀">优秀 (无污染源)</option>
+                                    <option value="良好">良好 (远离污染源)</option>
+                                    <option value="一般">一般 (附近有轻微污染)</option>
+                                    <option value="较差">较差 (附近有明显污染源)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="futurePlanning">未来规划</label>
+                                <select id="futurePlanning">
+                                    <option value="">请选择</option>
+                                    <option value="优秀">优秀 (有重大利好规划)</option>
+                                    <option value="良好">良好 (有积极规划)</option>
+                                    <option value="一般">一般 (规划中性)</option>
+                                    <option value="较差">较差 (有不利规划)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="transportation">出行方便程度</label>
+                                <select id="transportation">
+                                    <option value="">请选择</option>
+                                    <option value="优秀">优秀 (地铁站500米内，多条公交线)</option>
+                                    <option value="良好">良好 (地铁站1公里内，有公交)</option>
+                                    <option value="一般">一般 (有公交，无地铁)</option>
+                                    <option value="较差">较差 (交通不便)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="security">治安情况</label>
+                                <select id="security">
+                                    <option value="">请选择</option>
+                                    <option value="优秀">优秀 (治安良好，监控完善)</option>
+                                    <option value="良好">良好 (治安较好)</option>
+                                    <option value="一般">一般 (治安一般)</option>
+                                    <option value="较差">较差 (治安较差)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="category featured">
+                        <h3 class="category-title">
+                            <span><i class="fas fa-money-bill-wave"></i> 价格与财务</span>
+                            <div class="weight-control">
+                                <span>权重:</span>
+                                <input type="number" id="priceWeight" min="0" max="100" value="12">
+                            </div>
+                        </h3>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="totalPrice">总价 (万元)</label>
+                                <input type="number" id="totalPrice" min="0" placeholder="如：85">
+                            </div>
+                            <div class="form-group">
+                                <label for="taxCondition">税费情况</label>
+                                <select id="taxCondition">
+                                    <option value="">请选择</option>
+                                    <option value="满五唯一">满五唯一 (税费最低)</option>
+                                    <option value="满二唯一">满二唯一 (税费较低)</option>
+                                    <option value="普通住宅">普通住宅 (正常税费)</option>
+                                    <option value="非普通住宅">非普通住宅 (税费较高)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="priceTrend">价格趋势</label>
+                                <select id="priceTrend">
+                                    <option value="">请选择</option>
+                                    <option value="上涨">上涨</option>
+                                    <option value="平稳">平稳</option>
+                                    <option value="下跌">下跌</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="rentalYield">租金收益率 (%)</label>
+                                <input type="number" id="rentalYield" min="0" step="0.1" placeholder="如：2.5">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="btn-container">
+                        <button class="btn btn-primary" id="calculateBtn">
+                            <i class="fas fa-calculator"></i> 计算评分
+                        </button>
+                        <button class="btn btn-secondary" id="resetBtn">
+                            <i class="fas fa-redo"></i> 重置表单
+                        </button>
+                    </div>
+                </div>
+
+                <div class="result-column">
+                    <h2 class="section-title"><i class="fas fa-chart-bar"></i> 评分结果</h2>
+
+                    <div class="score-display">
+                        <div class="score-label" id="communityNameRecord">您的房源综合得分</div>
+                        <div class="score-value" id="totalScore">0</div>
+                        <div class="score-max">满分100分</div>
+
+                        <div class="progress-container">
+                            <div class="progress-bar" id="scoreProgress">0%</div>
+                        </div>
+
+                        <div class="score-label" id="scoreComment">请完成评估以查看结果</div>
+                    </div>
+
+                    <div class="total-score-summary">
+                        <div class="score-item">
+                            <div class="score-item-value" id="designValue">0</div>
+                            <div class="score-item-label">户型设计</div>
+                        </div>
+                        <div class="score-item">
+                            <div class="score-item-value" id="qualityValue">0</div>
+                            <div class="score-item-label">房屋质量</div>
+                        </div>
+                        <div class="score-item">
+                            <div class="score-item-value" id="floorValue">0</div>
+                            <div class="score-item-label">楼栋楼层</div>
+                        </div>
+                        <div class="score-item">
+                            <div class="score-item-value" id="communityValue">0</div>
+                            <div class="score-item-label">小区内情况</div>
+                        </div>
+                        <div class="score-item">
+                            <div class="score-item-value" id="surroundingValue">0</div>
+                            <div class="score-item-label">周边配套</div>
+                        </div>
+                    </div>
+
+                    <div class="result-details">
+                        <div class="result-category">
+                            <div class="result-title">
+                                <span>户型设计</span>
+                                <span id="designScore">0/20</span>
+                            </div>
+                            <div class="result-item">
+                                <span>套内面积</span>
+                                <span id="scoreInteriorArea">0/5</span>
+                            </div>
+                            <div class="result-item">
+                                <span>房屋格局</span>
+                                <span id="scoreLayout">0/4</span>
+                            </div>
+                            <div class="result-item">
+                                <span>朝向</span>
+                                <span id="scoreOrientation">0/5</span>
+                            </div>
+                            <div class="result-item">
+                                <span>层高</span>
+                                <span id="scoreCeilingHeight">0/3</span>
+                            </div>
+                            <div class="result-item">
+                                <span>方正度</span>
+                                <span id="scoreSquareness">0/3</span>
+                            </div>
+                            <div class="result-item">
+                                <span>客厅开间</span>
+                                <span id="scoreLivingRoomWidth">0/3</span>
+                            </div>
+                            <div class="result-item">
+                                <span>动线设计</span>
+                                <span id="scoreMovement">0/2</span>
+                            </div>
+                            <div class="result-item">
+                                <span>隐私性</span>
+                                <span id="scorePrivacy">0/3</span>
+                            </div>
+                            <div class="result-item">
+                                <span>阳台情况</span>
+                                <span id="scoreBalcony">0/3</span>
+                            </div>
+                            <div class="result-item">
+                                <span>储物空间</span>
+                                <span id="scoreStorage">0/2</span>
+                            </div>
+                        </div>
+
+                        <div class="result-category">
+                            <div class="result-title">
+                                <span>房屋质量</span>
+                                <span id="qualityScore">0/15</span>
+                            </div>
+                            <div class="result-item">
+                                <span>房龄</span>
+                                <span id="scoreHouseAge">0/5</span>
+                            </div>
+                            <div class="result-item">
+                                <span>隔音</span>
+                                <span id="scoreNoise">0/5</span>
+                            </div>
+                            <div class="result-item">
+                                <span>防水</span>
+                                <span id="scoreWaterproof">0/4</span>
+                            </div>
+                            <div class="result-item">
+                                <span>装修材料</span>
+                                <span id="scoreDecoration">0/5</span>
+                            </div>
+                            <div class="result-item">
+                                <span>结构安全</span>
+                                <span id="scoreStructure">0/5</span>
+                            </div>
+                            <div class="result-item">
+                                <span>管道状况</span>
+                                <span id="scorePipeCondition">0/3</span>
+                            </div>
+                            <div class="result-item">
+                                <span>电路安全</span>
+                                <span id="scoreElectrical">0/3</span>
+                            </div>
+                        </div>
+
+                        <div class="result-category">
+                            <div class="result-title">
+                                <span>楼栋楼层</span>
+                                <span id="floorScore">0/10</span>
+                            </div>
+                            <div class="result-item">
+                                <span>楼层位置</span>
+                                <span id="scoreFloor">0/5</span>
+                            </div>
+                            <div class="result-item">
+                                <span>采光</span>
+                                <span id="scoreLighting">0/4</span>
+                            </div>
+                            <div class="result-item">
+                                <span>电梯</span>
+                                <span id="scoreElevator">0/4</span>
+                            </div>
+                            <div class="result-item">
+                                <span>视野景观</span>
+                                <span id="scoreView">0/3</span>
+                            </div>
+                        </div>
+
+                        <div class="result-category">
+                            <div class="result-title">
+                                <span>小区内情况</span>
+                                <span id="communityScore">0/10</span>
+                            </div>
+                            <div class="result-item">
+                                <span>停车方便</span>
+                                <span id="scoreParking">0/5</span>
+                            </div>
+                            <div class="result-item">
+                                <span>充电桩</span>
+                                <span id="scoreChargingPile">0/3</span>
+                            </div>
+                            <div class="result-item">
+                                <span>人车分流</span>
+                                <span id="scorePedestrianSeparation">0/2</span>
+                            </div>
+                            <div class="result-item">
+                                <span>绿化率</span>
+                                <span id="scoreGreenRate">0/2</span>
+                            </div>
+                            <div class="result-item">
+                                <span>配套设施</span>
+                                <span id="scoreFacilities">0/4</span>
+                            </div>
+                        </div>
+
+                        <div class="result-category">
+                            <div class="result-title">
+                                <span>生活配套</span>
+                                <span id="livingScore">0/25</span>
+                            </div>
+                            <div class="result-item">
+                                <span>小学</span>
+                                <span id="scorePrimarySchool">0/6</span>
+                            </div>
+                            <div class="result-item">
+                                <span>初中</span>
+                                <span id="scoreMiddleSchool">0/6</span>
+                            </div>
+                            <div class="result-item">
+                                <span>医疗</span>
+                                <span id="scoreMedical">0/5</span>
+                            </div>
+                            <div class="result-item">
+                                <span>商超</span>
+                                <span id="scoreShopping">0/4</span>
+                            </div>
+                            <div class="result-item">
+                                <span>餐饮便利度</span>
+                                <span id="scoreDining">0/3</span>
+                            </div>
+                            <div class="result-item">
+                                <span>金融服务</span>
+                                <span id="scoreBank">0/2</span>
+                            </div>
+                        </div>
+
+                        <div class="result-category">
+                            <div class="result-title">
+                                <span>环境与安全</span>
+                                <span id="environmentScore">0/8</span>
+                            </div>
+                            <div class="result-item">
+                                <span>噪音源</span>
+                                <span id="scoreNoiseSource">0/4</span>
+                            </div>
+                            <div class="result-item">
+                                <span>污染源</span>
+                                <span id="scorePollutionSource">0/2</span>
+                            </div>
+                            <div class="result-item">
+                                <span>未来规划</span>
+                                <span id="scoreFuturePlanning">0/2</span>
+                            </div>
+                            <div class="result-item">
+                                <span>治安情况</span>
+                                <span id="scoreSecurity">0/3</span>
+                            </div>
+                        </div>
+
+                        <div class="result-category">
+                            <div class="result-title">
+                                <span>交通便利性</span>
+                                <span id="transportScore">0/5</span>
+                            </div>
+                            <div class="result-item">
+                                <span>出行方便</span>
+                                <span id="scoreTransportation">0/5</span>
+                            </div>
+                        </div>
+
+                        <div class="result-category">
+                            <div class="result-title">
+                                <span>价格</span>
+                                <span id="priceScore">0/12</span>
+                            </div>
+                            <div class="result-item">
+                                <span>总价</span>
+                                <span id="scoreTotalPrice">0/5</span>
+                            </div>
+                            <div class="result-item">
+                                <span>税费</span>
+                                <span id="scoreTax">0/4</span>
+                            </div>
+                            <div class="result-item">
+                                <span>价格趋势</span>
+                                <span id="scorePriceTrend">0/2</span>
+                            </div>
+                            <div class="result-item">
+                                <span>租金收益率</span>
+                                <span id="scoreRentalYield">0/3</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="recommendation">
+                        <h3><i class="fas fa-lightbulb"></i> 专家建议</h3>
+                        <p id="recommendationText">完成评估后，系统将根据您的选择提供专业建议</p>
+                    </div>
+
+                    <div class="btn-container">
+                        <button class="btn btn-tertiary" id="saveBtn">
+                            <i class="fas fa-save"></i> 保存数据
+                        </button>
+                        <button class="btn btn-secondary" id="screenshotBtn">
+                            <i class="fas fa-camera"></i> 生成截图
+                        </button>
+                        <button class="btn btn-primary" id="compareBtn">
+                            <i class="fas fa-balance-scale"></i> 添加到对比
+                        </button>
+                    </div>
+
+                    <div id="saveMessage" class="success-message hidden">数据已保存！</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-content" id="comparison">
+            <h2 class="section-title"><i class="fas fa-balance-scale"></i> 房源对比</h2>
+            <div id="comparisonContainer">
+                <p>暂无对比房源，请在评估页面点击"添加到对比"按钮添加房源。</p>
+            </div>
+        </div>
+
+        <div class="tab-content" id="history">
+            <h2 class="section-title"><i class="fas fa-history"></i> 历史记录</h2>
+            <div id="historyContainer">
+                <p>暂无历史记录，请在评估页面点击"保存数据"按钮保存评估结果。</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.getElementById('calculateBtn').addEventListener('click', calculateScore);
+    document.getElementById('resetBtn').addEventListener('click', resetForm);
+    document.getElementById('saveBtn').addEventListener('click', saveData);
+    document.getElementById('screenshotBtn').addEventListener('click', takeScreenshot);
+    document.getElementById('compareBtn').addEventListener('click', addToComparison);
+
+    // 标签页切换
+    document.querySelectorAll('.tab').forEach(tab => {
+        tab.addEventListener('click', function() {
+            // 移除所有标签页的active类
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            // 隐藏所有内容
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+
+            // 激活当前标签页
+            this.classList.add('active');
+            // 显示对应内容
+            const tabId = this.getAttribute('data-tab');
+            document.getElementById(tabId).classList.add('active');
+        });
+    });
+
+    // 初始化对比和历史记录
+    let comparisonList = JSON.parse(localStorage.getItem('houseComparison') || '[]');
+    let historyList = JSON.parse(localStorage.getItem('houseHistory') || '[]');
+    updateComparisonView();
+    updateHistoryView();
+
+    function calculateScore() {
+        // 获取权重值
+        const designWeight = parseInt(document.getElementById('designWeight').value) / 100;
+        const qualityWeight = parseInt(document.getElementById('qualityWeight').value) / 100;
+        const floorWeight = parseInt(document.getElementById('floorWeight').value) / 100;
+        const communityWeight = parseInt(document.getElementById('communityWeight').value) / 100;
+        const livingWeight = parseInt(document.getElementById('livingWeight').value) / 100;
+        const environmentWeight = parseInt(document.getElementById('environmentWeight').value) / 100;
+        const priceWeight = parseInt(document.getElementById('priceWeight').value) / 100;
+
+        // 户型设计评分
+        const interiorArea = parseFloat(document.getElementById('interiorArea').value);
+        let scoreInteriorArea = 0;
+        if (interiorArea >= 120) scoreInteriorArea = 5;
+        else if (interiorArea >= 100) scoreInteriorArea = 4;
+        else if (interiorArea >= 90) scoreInteriorArea = 3;
+        else if (interiorArea >= 80) scoreInteriorArea = 2;
+        else if (interiorArea >= 70) scoreInteriorArea = 1;
+
+        const layout = document.getElementById('layout').value;
+        let scoreLayout = 0;
+        if (layout === '4室2厅2卫') scoreLayout = 4;
+        else if (layout === '3室2厅2卫') scoreLayout = 3;
+        else if (layout === '3室2厅1卫' || layout === '2室2厅1卫') scoreLayout = 2;
+        else if (layout === '3室1厅1卫' || layout === '2室1厅1卫') scoreLayout = 1;
+
+        const orientation = document.getElementById('orientation').value;
+        let scoreOrientation = 0;
+        if (orientation === '南北通透') scoreOrientation = 5;
+        else if (orientation === '南向') scoreOrientation = 4;
+        else if (orientation === '东南/西南') scoreOrientation = 3;
+        else if (orientation === '东向') scoreOrientation = 2;
+        else if (orientation === '西向') scoreOrientation = 1;
+
+        const ceilingHeight = parseFloat(document.getElementById('ceilingHeight').value);
+        let scoreCeilingHeight = 0;
+        if (ceilingHeight >= 3.0) scoreCeilingHeight = 3;
+        else if (ceilingHeight >= 2.8) scoreCeilingHeight = 2;
+        else if (ceilingHeight >= 2.6) scoreCeilingHeight = 1;
+
+        const squareness = document.getElementById('squareness').value;
+        let scoreSquareness = 0;
+        if (squareness === '优秀') scoreSquareness = 3;
+        else if (squareness === '良好') scoreSquareness = 2;
+        else if (squareness === '一般') scoreSquareness = 1;
+
+        const livingRoomWidth = parseFloat(document.getElementById('livingRoomWidth').value);
+        let scoreLivingRoomWidth = 0;
+        if (livingRoomWidth >= 4.0) scoreLivingRoomWidth = 3;
+        else if (livingRoomWidth >= 3.6) scoreLivingRoomWidth = 2;
+        else if (livingRoomWidth >= 3.2) scoreLivingRoomWidth = 1;
+
+        const kitchenLocation = document.getElementById('kitchenLocation').value;
+        let scoreMovement = 0;
+        if (kitchenLocation === '靠近入户门') scoreMovement = 2;
+        else if (kitchenLocation === '适中位置') scoreMovement = 1;
+
+        const privacy = document.getElementById('privacy').value;
+        let scorePrivacy = 0;
+        if (privacy === '优秀') scorePrivacy = 3;
+        else if (privacy === '良好') scorePrivacy = 2;
+        else if (privacy === '一般') scorePrivacy = 1;
+
+        const balcony = document.getElementById('balcony').value;
+        let scoreBalcony = 0;
+        if (balcony === '双阳台') scoreBalcony = 3;
+        else if (balcony === '大阳台') scoreBalcony = 2;
+        else if (balcony === '单阳台') scoreBalcony = 1;
+
+        const storage = document.getElementById('storage').value;
+        let scoreStorage = 0;
+        if (storage === '充足') scoreStorage = 2;
+        else if (storage === '良好') scoreStorage = 1;
+
+        // 房屋质量评分
+        const houseAge = parseInt(document.getElementById('houseAge').value);
+        let scoreHouseAge = 0;
+        if (houseAge <= 5) scoreHouseAge = 5;
+        else if (houseAge <= 10) scoreHouseAge = 4;
+        else if (houseAge <= 15) scoreHouseAge = 3;
+        else if (houseAge <= 20) scoreHouseAge = 2;
+        else if (houseAge <= 25) scoreHouseAge = 1;
+
+        const noiseLevel = parseInt(document.getElementById('noiseLevel').value);
+        let scoreNoise = 0;
+        if (noiseLevel <= 35) scoreNoise = 5;
+        else if (noiseLevel <= 40) scoreNoise = 4;
+        else if (noiseLevel <= 45) scoreNoise = 3;
+        else if (noiseLevel <= 50) scoreNoise = 2;
+        else if (noiseLevel <= 55) scoreNoise = 1;
+
+        const waterproof = document.getElementById('waterproof').value;
+        let scoreWaterproof = 0;
+        if (waterproof === '优秀') scoreWaterproof = 4;
+        else if (waterproof === '良好') scoreWaterproof = 3;
+        else if (waterproof === '一般') scoreWaterproof = 2;
+
+        const decoration = document.getElementById('decoration').value;
+        let scoreDecoration = 0;
+        if (decoration === '豪华') scoreDecoration = 5;
+        else if (decoration === '优质') scoreDecoration = 4;
+        else if (decoration === '中等') scoreDecoration = 3;
+        else if (decoration === '一般') scoreDecoration = 2;
+
+        const structure = document.getElementById('structure').value;
+        let scoreStructure = 0;
+        if (structure === '优秀') scoreStructure = 5;
+        else if (structure === '良好') scoreStructure = 4;
+        else if (structure === '一般') scoreStructure = 2;
+
+        const pipeCondition = document.getElementById('pipeCondition').value;
+        let scorePipeCondition = 0;
+        if (pipeCondition === '优秀') scorePipeCondition = 3;
+        else if (pipeCondition === '良好') scorePipeCondition = 2;
+        else if (pipeCondition === '一般') scorePipeCondition = 1;
+
+        const electrical = document.getElementById('electrical').value;
+        let scoreElectrical = 0;
+        if (electrical === '优秀') scoreElectrical = 3;
+        else if (electrical === '良好') scoreElectrical = 2;
+        else if (electrical === '一般') scoreElectrical = 1;
+
+        // 楼栋楼层评分
+        const totalFloors = parseInt(document.getElementById('totalFloors').value);
+        const floor = parseInt(document.getElementById('floor').value);
+        let scoreFloor = 0;
+        if (totalFloors > 0 && floor > 0) {
+            const floorRatio = floor / totalFloors;
+            if (floorRatio >= 0.3 && floorRatio <= 0.7) scoreFloor = 5; // 中间楼层最佳
+            else if (floorRatio >= 0.2 && floorRatio <= 0.8) scoreFloor = 4;
+            else if (floorRatio >= 0.1 && floorRatio <= 0.9) scoreFloor = 3;
+            else scoreFloor = 1;
+        }
+
+        const lighting = document.getElementById('lighting').value;
+        let scoreLighting = 0;
+        if (lighting === '优秀') scoreLighting = 4;
+        else if (lighting === '良好') scoreLighting = 3;
+        else if (lighting === '一般') scoreLighting = 2;
+        else if (lighting === '较差') scoreLighting = 0;
+
+        const elevator = document.getElementById('elevator').value;
+        let scoreElevator = 0;
+        if (elevator === '优秀') scoreElevator = 4;
+        else if (elevator === '良好') scoreElevator = 3;
+        else if (elevator === '一般') scoreElevator = 2;
+        else if (elevator === '较差') scoreElevator = 0;
+
+        const view = document.getElementById('view').value;
+        let scoreView = 0;
+        if (view === '优秀') scoreView = 3;
+        else if (view === '良好') scoreView = 2;
+        else if (view === '一般') scoreView = 1;
+
+        // 小区内情况评分
+        const parking = document.getElementById('parking').value;
+        let scoreParking = 0;
+        if (parking === '优秀') scoreParking = 5;
+        else if (parking === '良好') scoreParking = 3;
+        else if (parking === '一般') scoreParking = 1;
+
+        const chargingPile = document.getElementById('chargingPile').value;
+        let scoreChargingPile = 0;
+        if (chargingPile === '充足') scoreChargingPile = 3;
+        else if (chargingPile === '有') scoreChargingPile = 2;
+
+        const pedestrianSeparation = document.getElementById('pedestrianSeparation').value;
+        let scorePedestrianSeparation = 0;
+        if (pedestrianSeparation === '完全分流') scorePedestrianSeparation = 2;
+        else if (pedestrianSeparation === '部分分流') scorePedestrianSeparation = 1;
+
+        const greenRate = parseInt(document.getElementById('greenRate').value);
+        let scoreGreenRate = 0;
+        if (greenRate >= 40) scoreGreenRate = 2;
+        else if (greenRate >= 30) scoreGreenRate = 1;
+
+        const facilities = document.getElementById('facilities').value;
+        let scoreFacilities = 0;
+        if (facilities === '完善') scoreFacilities = 4;
+        else if (facilities === '良好') scoreFacilities = 3;
+        else if (facilities === '一般') scoreFacilities = 1;
+
+        // 生活配套评分
+        const primarySchool = document.getElementById('primarySchool').value;
+        let scorePrimarySchool = 0;
+        if (primarySchool === '优秀') scorePrimarySchool = 6;
+        else if (primarySchool === '良好') scorePrimarySchool = 4;
+        else if (primarySchool === '一般') scorePrimarySchool = 2;
+
+        const middleSchool = document.getElementById('middleSchool').value;
+        let scoreMiddleSchool = 0;
+        if (middleSchool === '优秀') scoreMiddleSchool = 6;
+        else if (middleSchool === '良好') scoreMiddleSchool = 4;
+        else if (middleSchool === '一般') scoreMiddleSchool = 2;
+
+        const medicalDistance = parseFloat(document.getElementById('medicalDistance').value);
+        let scoreMedical = 0;
+        if (medicalDistance <= 1) scoreMedical = 5;
+        else if (medicalDistance <= 2) scoreMedical = 4;
+        else if (medicalDistance <= 3) scoreMedical = 3;
+        else if (medicalDistance <= 5) scoreMedical = 2;
+        else if (medicalDistance <= 8) scoreMedical = 1;
+
+        const shoppingDistance = parseFloat(document.getElementById('shoppingDistance').value);
+        let scoreShopping = 0;
+        if (shoppingDistance <= 0.5) scoreShopping = 4;
+        else if (shoppingDistance <= 1) scoreShopping = 3;
+        else if (shoppingDistance <= 2) scoreShopping = 2;
+        else if (shoppingDistance <= 3) scoreShopping = 1;
+
+        const dining = document.getElementById('dining').value;
+        let scoreDining = 0;
+        if (dining === '优秀') scoreDining = 3;
+        else if (dining === '良好') scoreDining = 2;
+        else if (dining === '一般') scoreDining = 1;
+
+        const bank = document.getElementById('bank').value;
+        let scoreBank = 0;
+        if (bank === '完善') scoreBank = 2;
+        else if (bank === '良好') scoreBank = 1;
+
+        // 环境与安全评分
+        const noiseSource = document.getElementById('noiseSource').value;
+        let scoreNoiseSource = 0;
+        if (noiseSource === '优秀') scoreNoiseSource = 4;
+        else if (noiseSource === '良好') scoreNoiseSource = 3;
+        else if (noiseSource === '一般') scoreNoiseSource = 1;
+
+        const pollutionSource = document.getElementById('pollutionSource').value;
+        let scorePollutionSource = 0;
+        if (pollutionSource === '优秀') scorePollutionSource = 2;
+        else if (pollutionSource === '良好') scorePollutionSource = 1;
+
+        const futurePlanning = document.getElementById('futurePlanning').value;
+        let scoreFuturePlanning = 0;
+        if (futurePlanning === '优秀') scoreFuturePlanning = 2;
+        else if (futurePlanning === '良好') scoreFuturePlanning = 1;
+
+        const security = document.getElementById('security').value;
+        let scoreSecurity = 0;
+        if (security === '优秀') scoreSecurity = 3;
+        else if (security === '良好') scoreSecurity = 2;
+        else if (security === '一般') scoreSecurity = 1;
+
+        // 交通便利性评分
+        const transportation = document.getElementById('transportation').value;
+        let scoreTransportation = 0;
+        if (transportation === '优秀') scoreTransportation = 5;
+        else if (transportation === '良好') scoreTransportation = 4;
+        else if (transportation === '一般') scoreTransportation = 2;
+        else if (transportation === '较差') scoreTransportation = 0;
+
+        // 价格评分
+        const totalPrice = parseFloat(document.getElementById('totalPrice').value);
+        let scoreTotalPrice = 0;
+        if (totalPrice <= 80) scoreTotalPrice = 5;
+        else if (totalPrice <= 90) scoreTotalPrice = 4;
+        else if (totalPrice <= 100) scoreTotalPrice = 3;
+        else if (totalPrice <= 120) scoreTotalPrice = 2;
+        else if (totalPrice <= 150) scoreTotalPrice = 1;
+
+        const taxCondition = document.getElementById('taxCondition').value;
+        let scoreTax = 0;
+        if (taxCondition === '满五唯一') scoreTax = 4;
+        else if (taxCondition === '满二唯一') scoreTax = 3;
+        else if (taxCondition === '普通住宅') scoreTax = 2;
+        else if (taxCondition === '非普通住宅') scoreTax = 1;
+
+        const priceTrend = document.getElementById('priceTrend').value;
+        let scorePriceTrend = 0;
+        if (priceTrend === '上涨') scorePriceTrend = 2;
+        else if (priceTrend === '平稳') scorePriceTrend = 1;
+
+        const rentalYield = parseFloat(document.getElementById('rentalYield').value);
+        let scoreRentalYield = 0;
+        if (rentalYield >= 3) scoreRentalYield = 3;
+        else if (rentalYield >= 2) scoreRentalYield = 2;
+        else if (rentalYield >= 1) scoreRentalYield = 1;
+
+        // 计算分类得分
+        const designScore = (scoreInteriorArea + scoreLayout + scoreOrientation + scoreCeilingHeight +
+            scoreSquareness + scoreLivingRoomWidth + scoreMovement + scorePrivacy + scoreBalcony + scoreStorage) * designWeight;
+
+        const qualityScore = (scoreHouseAge + scoreNoise + scoreWaterproof + scoreDecoration +
+            scoreStructure + scorePipeCondition + scoreElectrical) * qualityWeight;
+
+        const floorScore = (scoreFloor + scoreLighting + scoreElevator + scoreView) * floorWeight;
+
+        const communityScore = (scoreParking + scoreChargingPile + scorePedestrianSeparation + scoreGreenRate + scoreFacilities) * communityWeight;
+
+        const livingScore = (scorePrimarySchool + scoreMiddleSchool + scoreMedical + scoreShopping + scoreDining + scoreBank) * livingWeight;
+
+        const environmentScore = (scoreNoiseSource + scorePollutionSource + scoreFuturePlanning + scoreSecurity) * environmentWeight;
+
+        const transportScore = scoreTransportation * 0.05; // 交通便利性的权重固定为5
+
+        const priceScore = (scoreTotalPrice + scoreTax + scorePriceTrend + scoreRentalYield) * priceWeight;
+
+        // 计算总分
+        const totalScore = Math.round(designScore + qualityScore + floorScore + communityScore +
+            livingScore + environmentScore + transportScore + priceScore);
+
+        // 更新UI
+        document.getElementById('communityNameRecord').textContent = `【${document.getElementById('communityName').value || '未命名房源'}】综合得分`;
+        document.getElementById('scoreInteriorArea').textContent = `${scoreInteriorArea}/5`;
+        document.getElementById('scoreLayout').textContent = `${scoreLayout}/4`;
+        document.getElementById('scoreOrientation').textContent = `${scoreOrientation}/5`;
+        document.getElementById('scoreCeilingHeight').textContent = `${scoreCeilingHeight}/3`;
+        document.getElementById('scoreSquareness').textContent = `${scoreSquareness}/3`;
+        document.getElementById('scoreLivingRoomWidth').textContent = `${scoreLivingRoomWidth}/3`;
+        document.getElementById('scoreMovement').textContent = `${scoreMovement}/2`;
+        document.getElementById('scorePrivacy').textContent = `${scorePrivacy}/3`;
+        document.getElementById('scoreBalcony').textContent = `${scoreBalcony}/3`;
+        document.getElementById('scoreStorage').textContent = `${scoreStorage}/2`;
+
+        document.getElementById('scoreHouseAge').textContent = `${scoreHouseAge}/5`;
+        document.getElementById('scoreNoise').textContent = `${scoreNoise}/5`;
+        document.getElementById('scoreWaterproof').textContent = `${scoreWaterproof}/4`;
+        document.getElementById('scoreDecoration').textContent = `${scoreDecoration}/5`;
+        document.getElementById('scoreStructure').textContent = `${scoreStructure}/5`;
+        document.getElementById('scorePipeCondition').textContent = `${scorePipeCondition}/3`;
+        document.getElementById('scoreElectrical').textContent = `${scoreElectrical}/3`;
+
+        document.getElementById('scoreFloor').textContent = `${scoreFloor}/5`;
+        document.getElementById('scoreLighting').textContent = `${scoreLighting}/4`;
+        document.getElementById('scoreElevator').textContent = `${scoreElevator}/4`;
+        document.getElementById('scoreView').textContent = `${scoreView}/3`;
+
+        document.getElementById('scoreParking').textContent = `${scoreParking}/5`;
+        document.getElementById('scoreChargingPile').textContent = `${scoreChargingPile}/3`;
+        document.getElementById('scorePedestrianSeparation').textContent = `${scorePedestrianSeparation}/2`;
+        document.getElementById('scoreGreenRate').textContent = `${scoreGreenRate}/2`;
+        document.getElementById('scoreFacilities').textContent = `${scoreFacilities}/4`;
+
+        document.getElementById('scorePrimarySchool').textContent = `${scorePrimarySchool}/6`;
+        document.getElementById('scoreMiddleSchool').textContent = `${scoreMiddleSchool}/6`;
+        document.getElementById('scoreMedical').textContent = `${scoreMedical}/5`;
+        document.getElementById('scoreShopping').textContent = `${scoreShopping}/4`;
+        document.getElementById('scoreDining').textContent = `${scoreDining}/3`;
+        document.getElementById('scoreBank').textContent = `${scoreBank}/2`;
+
+        document.getElementById('scoreNoiseSource').textContent = `${scoreNoiseSource}/4`;
+        document.getElementById('scorePollutionSource').textContent = `${scorePollutionSource}/2`;
+        document.getElementById('scoreFuturePlanning').textContent = `${scoreFuturePlanning}/2`;
+        document.getElementById('scoreSecurity').textContent = `${scoreSecurity}/3`;
+
+        document.getElementById('scoreTransportation').textContent = `${scoreTransportation}/5`;
+
+        document.getElementById('scoreTotalPrice').textContent = `${scoreTotalPrice}/5`;
+        document.getElementById('scoreTax').textContent = `${scoreTax}/4`;
+        document.getElementById('scorePriceTrend').textContent = `${scorePriceTrend}/2`;
+        document.getElementById('scoreRentalYield').textContent = `${scoreRentalYield}/3`;
+
+        // 更新分类得分
+        document.getElementById('designScore').textContent = `${Math.round(designScore)}/${Math.round(20 * designWeight)}`;
+        document.getElementById('qualityScore').textContent = `${Math.round(qualityScore)}/${Math.round(15 * qualityWeight)}`;
+        document.getElementById('floorScore').textContent = `${Math.round(floorScore)}/${Math.round(10 * floorWeight)}`;
+        document.getElementById('communityScore').textContent = `${Math.round(communityScore)}/${Math.round(10 * communityWeight)}`;
+        document.getElementById('livingScore').textContent = `${Math.round(livingScore)}/${Math.round(25 * livingWeight)}`;
+        document.getElementById('environmentScore').textContent = `${Math.round(environmentScore)}/${Math.round(8 * environmentWeight)}`;
+        document.getElementById('transportScore').textContent = `${Math.round(transportScore)}/5`;
+        document.getElementById('priceScore').textContent = `${Math.round(priceScore)}/${Math.round(12 * priceWeight)}`;
+
+        document.getElementById('designValue').textContent = Math.round(designScore);
+        document.getElementById('qualityValue').textContent = Math.round(qualityScore);
+        document.getElementById('floorValue').textContent = Math.round(floorScore);
+        document.getElementById('communityValue').textContent = Math.round(communityScore);
+        document.getElementById('surroundingValue').textContent = Math.round(livingScore + environmentScore + transportScore);
+
+        document.getElementById('totalScore').textContent = totalScore;
+
+        const progress = (totalScore / 100) * 100;
+        const progressBar = document.getElementById('scoreProgress');
+        progressBar.style.width = `${progress}%`;
+        progressBar.textContent = `${Math.round(progress)}%`;
+
+        // 更新评价和建议
+        updateRecommendation(totalScore);
+
+        // 返回计算数据用于保存和对比
+        return {
+            communityName: document.getElementById('communityName').value || '未命名房源',
+            totalScore: totalScore,
+            designScore: Math.round(designScore),
+            qualityScore: Math.round(qualityScore),
+            floorScore: Math.round(floorScore),
+            communityScore: Math.round(communityScore),
+            livingScore: Math.round(livingScore),
+            environmentScore: Math.round(environmentScore),
+            transportScore: Math.round(transportScore),
+            priceScore: Math.round(priceScore),
+            timestamp: new Date().toISOString()
+        };
+    }
+
+    function updateRecommendation(score) {
+        const commentElement = document.getElementById('scoreComment');
+        const recommendationElement = document.getElementById('recommendationText');
+
+        if (score >= 85) {
+            commentElement.textContent = "优秀！强烈推荐购买";
+            recommendationElement.innerHTML = "该房源在各方面都表现出色，尤其在地段、配套和价格方面都有显著优势。建议尽快下手签约，避免错失良机。同时建议：<ul><li>确认房产证等法律文件</li><li>关注贷款利率变化</li><li>考虑装修预算</li></ul>";
+        } else if (score >= 70) {
+            commentElement.textContent = "良好！推荐购买";
+            recommendationElement.innerHTML = "房源整体质量良好，基本符合购房需求。建议重点关注扣分项，确认是否可以接受这些不足。购买前建议：<ul><li>针对扣分项进行再次核实</li><li>与卖家谈判价格</li><li>了解小区未来规划</li></ul>";
+        } else if (score >= 60) {
+            commentElement.textContent = "中等！谨慎考虑";
+            recommendationElement.innerHTML = "房源存在一些明显不足，需要根据个人需求权衡。建议：<ul><li>重新评估您的核心需求</li><li>考虑是否有替代房源</li><li>针对关键缺陷进行二次考察</li><li>尝试争取更大价格优惠</li></ul>";
+        } else {
+            commentElement.textContent = "较差！不建议购买";
+            recommendationElement.innerHTML = "该房源存在较多问题，购买风险较高。建议：<ul><li>继续寻找其他房源</li><li>如果必须购买，要求大幅降价</li><li>聘请专业验房师进行全面检查</li><li>仔细评估财务风险</li></ul>";
+        }
+    }
+
+    function resetForm() {
+        document.getElementById('communityName').value = '';
+        document.getElementById('interiorArea').value = '';
+        document.getElementById('layout').value = '';
+        document.getElementById('orientation').value = '';
+        document.getElementById('ceilingHeight').value = '';
+        document.getElementById('squareness').value = '';
+        document.getElementById('livingRoomWidth').value = '';
+        document.getElementById('kitchenLocation').value = '';
+        document.getElementById('privacy').value = '';
+        document.getElementById('balcony').value = '';
+        document.getElementById('storage').value = '';
+        document.getElementById('houseAge').value = '';
+        document.getElementById('noiseLevel').value = '';
+        document.getElementById('waterproof').value = '';
+        document.getElementById('decoration').value = '';
+        document.getElementById('structure').value = '';
+        document.getElementById('pipeCondition').value = '';
+        document.getElementById('electrical').value = '';
+        document.getElementById('totalFloors').value = '';
+        document.getElementById('floor').value = '';
+        document.getElementById('lighting').value = '';
+        document.getElementById('elevator').value = '';
+        document.getElementById('view').value = '';
+        document.getElementById('parking').value = '';
+        document.getElementById('chargingPile').value = '';
+        document.getElementById('pedestrianSeparation').value = '';
+        document.getElementById('propertyFee').value = '';
+        document.getElementById('greenRate').value = '';
+        document.getElementById('facilities').value = '';
+        document.getElementById('primarySchool').value = '';
+        document.getElementById('middleSchool').value = '';
+        document.getElementById('medicalDistance').value = '';
+        document.getElementById('shoppingDistance').value = '';
+        document.getElementById('dining').value = '';
+        document.getElementById('bank').value = '';
+        document.getElementById('noiseSource').value = '';
+        document.getElementById('pollutionSource').value = '';
+        document.getElementById('futurePlanning').value = '';
+        document.getElementById('transportation').value = '';
+        document.getElementById('security').value = '';
+        document.getElementById('totalPrice').value = '';
+        document.getElementById('taxCondition').value = '';
+        document.getElementById('priceTrend').value = '';
+        document.getElementById('rentalYield').value = '';
+
+        document.getElementById('totalScore').textContent = "0";
+        document.getElementById('scoreProgress').style.width = "0%";
+        document.getElementById('scoreProgress').textContent = "0%";
+        document.getElementById('scoreComment').textContent = "请完成评估以查看结果";
+        document.getElementById('recommendationText').textContent = "完成评估后，系统将根据您的选择提供专业建议";
+
+        document.getElementById('designValue').textContent = "0";
+        document.getElementById('qualityValue').textContent = "0";
+        document.getElementById('floorValue').textContent = "0";
+        document.getElementById('communityValue').textContent = "0";
+        document.getElementById('surroundingValue').textContent = "0";
+
+        // 重置所有评分显示
+        document.querySelectorAll('.result-item span:last-child').forEach(span => {
+            span.textContent = "0/0";
+        });
+
+        document.querySelectorAll('.result-title span:last-child').forEach(span => {
+            span.textContent = "0/0";
+        });
+    }
+
+    function saveData() {
+        const scoreData = calculateScore();
+        if (!scoreData.communityName || scoreData.communityName === '未命名房源') {
+            alert("请先填写小区名称");
+            return;
+        }
+
+        // 保存到localStorage
+        const timestamp = new Date().toISOString();
+        const savedData = JSON.parse(localStorage.getItem('houseScores') || '{}');
+        savedData[timestamp] = scoreData;
+        localStorage.setItem('houseScores', JSON.stringify(savedData));
+
+        // 更新历史记录
+        historyList = Object.values(savedData);
+        updateHistoryView();
+
+        // 显示保存成功消息
+        const saveMessage = document.getElementById('saveMessage');
+        saveMessage.classList.remove('hidden');
+        setTimeout(() => {
+            saveMessage.classList.add('hidden');
+        }, 3000);
+    }
+
+    function takeScreenshot() {
+        const resultColumn = document.querySelector('.result-column');
+
+        html2canvas(resultColumn, {
+            scale: 2,
+            useCORS: true,
+            logging: false
+        }).then(canvas => {
+            const link = document.createElement('a');
+            link.download = '买房评分结果.png';
+            link.href = canvas.toDataURL();
+            link.click();
+        });
+    }
+
+    function addToComparison() {
+        const scoreData = calculateScore();
+        if (!scoreData.communityName || scoreData.communityName === '未命名房源') {
+            alert("请先填写小区名称并计算评分");
+            return;
+        }
+
+        // 检查是否已存在相同小区
+        const existingIndex = comparisonList.findIndex(item => item.communityName === scoreData.communityName);
+        if (existingIndex !== -1) {
+            if (confirm(`"${scoreData.communityName}" 已存在于对比列表中，是否替换？`)) {
+                comparisonList[existingIndex] = scoreData;
+            } else {
+                return;
+            }
+        } else {
+            // 添加到对比列表
+            comparisonList.push(scoreData);
+        }
+
+        localStorage.setItem('houseComparison', JSON.stringify(comparisonList));
+        updateComparisonView();
+
+        alert(`"${scoreData.communityName}" 已添加到对比列表`);
+    }
+
+    function updateComparisonView() {
+        const container = document.getElementById('comparisonContainer');
+
+        if (comparisonList.length === 0) {
+            container.innerHTML = '<p>暂无对比房源，请在评估页面点击"添加到对比"按钮添加房源。</p>';
+            return;
+        }
+
+        let html = '<table class="comparison-table">';
+        html += '<thead><tr><th>小区名称</th><th>总分</th><th>户型设计</th><th>房屋质量</th><th>楼栋楼层</th><th>小区内情况</th><th>生活配套</th><th>环境安全</th><th>交通</th><th>价格</th><th>操作</th></tr></thead><tbody>';
+
+        comparisonList.forEach((item, index) => {
+            html += `<tr>
+                    <td>${item.communityName}</td>
+                    <td>${item.totalScore}</td>
+                    <td>${item.designScore}</td>
+                    <td>${item.qualityScore}</td>
+                    <td>${item.floorScore}</td>
+                    <td>${item.communityScore}</td>
+                    <td>${item.livingScore}</td>
+                    <td>${item.environmentScore}</td>
+                    <td>${item.transportScore}</td>
+                    <td>${item.priceScore}</td>
+                    <td><button class="btn" onclick="removeFromComparison(${index})">移除</button></td>
+                </tr>`;
+        });
+
+        html += '</tbody></table>';
+        container.innerHTML = html;
+    }
+
+    function updateHistoryView() {
+        const container = document.getElementById('historyContainer');
+
+        if (historyList.length === 0) {
+            container.innerHTML = '<p>暂无历史记录，请在评估页面点击"保存数据"按钮保存评估结果。</p>';
+            return;
+        }
+
+        let html = '<table class="comparison-table">';
+        html += '<thead><tr><th>小区名称</th><th>总分</th><th>户型设计</th><th>房屋质量</th><th>楼栋楼层</th><th>小区内情况</th><th>生活配套</th><th>环境安全</th><th>交通</th><th>价格</th><th>评估时间</th></tr></thead><tbody>';
+
+        historyList.forEach(item => {
+            const date = new Date(item.timestamp);
+            const dateStr = `${date.getFullYear()}-${(date.getMonth()+1).toString().padStart(2, '0')}-${date.getDate().toString().padStart(2, '0')} ${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}`;
+
+            html += `<tr>
+                    <td>${item.communityName}</td>
+                    <td>${item.totalScore}</td>
+                    <td>${item.designScore}</td>
+                    <td>${item.qualityScore}</td>
+                    <td>${item.floorScore}</td>
+                    <td>${item.communityScore}</td>
+                    <td>${item.livingScore}</td>
+                    <td>${item.environmentScore}</td>
+                    <td>${item.transportScore}</td>
+                    <td>${item.priceScore}</td>
+                    <td>${dateStr}</td>
+                </tr>`;
+        });
+
+        html += '</tbody></table>';
+        container.innerHTML = html;
+    }
+
+    function removeFromComparison(index) {
+        comparisonList.splice(index, 1);
+        localStorage.setItem('houseComparison', JSON.stringify(comparisonList));
+        updateComparisonView();
+    }
+</script>
+</body>
+</html>
